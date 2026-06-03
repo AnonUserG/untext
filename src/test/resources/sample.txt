@@ -1,0 +1,5 @@
+Hello from sample text file.
+This is a test document for Apache Tika text extraction.
+It contains multiple lines of plain text.
+Line four with some numbers: 1234567890.
+End of sample file.

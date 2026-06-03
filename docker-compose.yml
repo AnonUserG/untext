@@ -1,0 +1,73 @@
+services:
+  text-extractor:
+    build: .
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+      TIKA_BASE_URL: http://tika:9998
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-50MB}
+      MAX_REQUEST_SIZE: ${MAX_REQUEST_SIZE:-50MB}
+      TIKA_CONNECT_TIMEOUT: ${TIKA_CONNECT_TIMEOUT:-5s}
+      TIKA_READ_TIMEOUT: ${TIKA_READ_TIMEOUT:-60s}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      TRACING_SAMPLE_RATE: ${TRACING_SAMPLE_RATE:-1.0}
+      ZIPKIN_ENDPOINT: ${ZIPKIN_ENDPOINT:-http://zipkin:9411/api/v2/spans}
+    depends_on:
+      tika:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  tika:
+    image: apache/tika:3.2.3.0
+    ports:
+      - "9998:9998"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9998'"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    networks:
+      - app-network
+
+  # TODO: раскомментировать при подключении мониторинга
+  # zipkin:
+  #   image: openzipkin/zipkin:latest
+  #   ports:
+  #     - "9411:9411"
+  #   networks:
+  #     - app-network
+
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   ports:
+  #     - "9090:9090"
+  #   volumes:
+  #     - ./prometheus.yml:/etc/prometheus/prometheus.yml
+  #   networks:
+  #     - app-network
+
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   ports:
+  #     - "3000:3000"
+  #   networks:
+  #     - app-network
+
+  # loki:
+  #   image: grafana/loki:latest
+  #   ports:
+  #     - "3100:3100"
+  #   networks:
+  #     - app-network
+
+  # alloy:
+  #   image: grafana/alloy:latest
+  #   networks:
+  #     - app-network
+
+networks:
+  app-network:
+    driver: bridge

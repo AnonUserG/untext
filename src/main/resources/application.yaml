@@ -14,6 +14,8 @@ extractor:
     base-url: ${TIKA_BASE_URL:http://tika:9998}
     connect-timeout: ${TIKA_CONNECT_TIMEOUT:5s}
     read-timeout: ${TIKA_READ_TIMEOUT:60s}
+  language:
+    sample-size: ${LANGUAGE_SAMPLE_SIZE:10000}
 
 management:
   endpoints:

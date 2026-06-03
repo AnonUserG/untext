@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 @Slf4j
@@ -23,6 +24,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleMissingPart(MissingServletRequestPartException e) {
         log.debug("400 missing part: {}", e.getRequestPartName());
         return ResponseEntity.badRequest().body(new ApiError("Required file part is missing", 400));
+    }
+
+    @ExceptionHandler(NoTextExtractedException.class)
+    public ResponseEntity<ApiError> handleNoText(NoTextExtractedException e) {
+        log.debug("422 no text extracted: {}", e.getMessage());
+        return ResponseEntity.unprocessableEntity()
+                .body(new ApiError(e.getMessage(), 422));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
@@ -44,6 +52,13 @@ public class GlobalExceptionHandler {
         log.error("504 Tika timeout: {}", e.getMessage());
         return ResponseEntity.status(HttpStatus.GATEWAY_TIMEOUT)
                 .body(new ApiError("Text extraction service timed out", 504));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> handleNotFound(NoResourceFoundException e) {
+        log.debug("404 not found: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiError("Resource not found", 404));
     }
 
     @ExceptionHandler(Exception.class)

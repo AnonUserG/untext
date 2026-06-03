@@ -26,7 +26,6 @@ public class TikaClientConfig {
         factory.setConnectTimeout(tikaProperties.connectTimeout());
         factory.setReadTimeout(tikaProperties.readTimeout());
 
-        // Tika возвращает text/plain без явного charset — форсируем UTF-8 при декодировании
         RestClient restClient = RestClient.builder()
                 .baseUrl(tikaProperties.baseUrl())
                 .requestFactory(factory)

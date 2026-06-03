@@ -41,7 +41,7 @@ public class TikaExtractionService {
             log.info("Extraction complete: file='{}', charCount={}, elapsed={}ms", filename, text.length(), elapsedMs);
             log.debug("Extracted text preview: '{}'",
                     text.length() > 120 ? text.substring(0, 120) + "…" : text);
-            return new ExtractionResponse(filename, contentType, text, text.length());
+            return new ExtractionResponse(filename, contentType, text, text.length(), null, null, null);
 
         } catch (ResourceAccessException e) {
             meterRegistry.counter("tika.extract.errors", "reason", "connection").increment();
